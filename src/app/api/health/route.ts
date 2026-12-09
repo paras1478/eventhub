@@ -10,15 +10,16 @@ export async function GET() {
 
   let database: "ok" | "unreachable" | "tables-missing" | "not-configured" = "not-configured";
   let errorType: string | undefined;
+  let code: string | undefined;
   if (process.env.DATABASE_URL) {
     try {
       await db.$queryRaw`SELECT 1`;
-      try { await db.event.count(); database = "ok"; } catch { database = "tables-missing"; }
+      try { await db.event.count(); database = "ok"; } catch (e) { database = "tables-missing"; errorType = e instanceof Error ? e.constructor.name : "Error"; code = (e as { code?: string }).code; }
     } catch (e) {
       database = "unreachable";
       errorType = e instanceof Error ? e.constructor.name : "Error";
     }
   }
   const ok = missingEnv.length === 0 && database === "ok";
-  return NextResponse.json({ ok, database, missingEnv, errorType }, { status: ok ? 200 : 503 });
+  return NextResponse.json({ ok, database, missingEnv, errorType, code }, { status: ok ? 200 : 503 });
 }
