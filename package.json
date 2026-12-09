@@ -16,6 +16,8 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
+    "@neon/config": "^1.14.18",
+    "@neon/env": "^2.1.21",
     "@prisma/client": "^6.19.3",
     "@tanstack/react-query": "^5.108.7",
     "@types/qrcode": "^1.5.6",

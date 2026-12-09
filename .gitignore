@@ -47,3 +47,4 @@ uploads/
 # local logs
 *.log
 next.err
+.neon
