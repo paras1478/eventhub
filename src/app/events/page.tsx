@@ -15,6 +15,15 @@ const field = "h-11 rounded-xl border border-slate-200 bg-slate-100 px-3 text-sm
 // Cycle accent colours so cards feel varied but consistent.
 const ACCENTS = ["from-purple-500 to-pink-500", "from-[#ff6b6b] to-[#ff9f43]", "from-pink-500 to-orange-400", "from-violet-500 to-fuchsia-500", "from-[#ff9f43] to-[#facc15]"];
 
+function href(p: { q?: string; category?: string; when?: string }) {
+  const qs = new URLSearchParams();
+  if (p.q) qs.set("q", p.q);
+  if (p.category) qs.set("category", p.category);
+  if (p.when) qs.set("when", p.when);
+  const t = qs.toString();
+  return t ? `/events?${t}` : "/events";
+}
+
 export default async function Browse({ searchParams }: { searchParams: Promise<{ q?: string; category?: string; when?: string }> }) {
   const { q, category, when } = await searchParams;
   const now = new Date();
@@ -23,6 +32,7 @@ export default async function Browse({ searchParams }: { searchParams: Promise<{
     status: "PUBLISHED", endAt: { gte: now }, organization: { status: "ACTIVE" },
     ...(q && { title: { contains: q.slice(0, 100), mode: "insensitive" } }),
     ...(category && { category: { slug: category } }),
+    ...(when === "today" && { startAt: { lte: new Date(new Date(now).setHours(23, 59, 59, 999)) } }),
     ...(when === "week" && { startAt: { lte: new Date(now.getTime() + 7 * 86_400_000) } }),
     ...(when === "month" && { startAt: { lte: new Date(now.getTime() + 31 * 86_400_000) } }),
   };
@@ -53,10 +63,33 @@ export default async function Browse({ searchParams }: { searchParams: Promise<{
           <p className="mt-2 max-w-2xl text-sm text-slate-500">No account needed to attend. Open an event and register. Hosting an event? <Link className="font-semibold text-pink-300 underline-offset-2 hover:underline" href="/signup">Create an organization account</Link>.</p>
           <form className="mt-6 flex flex-col gap-3 sm:flex-row" role="search">
             <div className="relative flex-1"><Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" /><input name="q" defaultValue={q} placeholder="Search by event name…" className={`${field} w-full pl-9`} /></div>
-            <select name="category" defaultValue={category ?? ""} className={field}><option value="">All categories</option>{categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}</select>
-            <select name="when" defaultValue={when ?? ""} className={field}><option value="">Any date</option><option value="week">Next 7 days</option><option value="month">Next 30 days</option></select>
+            {category && <input type="hidden" name="category" value={category} />}
+            {when && <input type="hidden" name="when" value={when} />}
             <button className="glow-btn h-11 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-6 text-sm font-semibold text-white">Search</button>
           </form>
+
+          <div className="mt-6 space-y-4">
+            <div>
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-orange-300">Categories</h2>
+              <div className="flex flex-wrap gap-2">
+                {[{ slug: "", name: "All categories" }, ...categories].map((c) => {
+                  const on = (category ?? "") === c.slug;
+                  return <Link key={c.slug || "all"} href={href({ q, category: c.slug, when })} aria-current={on ? "true" : undefined}
+                    className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-transparent bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow-lg shadow-pink-500/30" : "border-white/20 bg-white/5 text-white/80 hover:border-pink-300/60 hover:bg-white/10 hover:text-white"}`}>{c.name}</Link>;
+                })}
+              </div>
+            </div>
+            <div>
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-orange-300">When</h2>
+              <div className="flex flex-wrap gap-2">
+                {([["", "Any date"], ["today", "Today"], ["week", "Next 7 days"], ["month", "Next 30 days"]] as const).map(([v, label]) => {
+                  const on = (when ?? "") === v;
+                  return <Link key={v || "any"} href={href({ q, category, when: v })} aria-current={on ? "true" : undefined}
+                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-transparent bg-gradient-to-r from-[#ff6b6b] to-[#ff9f43] text-white shadow-lg shadow-orange-500/30" : "border-white/20 bg-white/5 text-white/80 hover:border-orange-300/60 hover:bg-white/10 hover:text-white"}`}><CalendarDays className="h-4 w-4" />{label}</Link>;
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
