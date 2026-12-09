@@ -1,0 +1,232 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ORG_ADMIN
+  PLATFORM_ADMIN
+}
+
+enum OrgStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+  TAKEN_DOWN // moderated by platform admin
+}
+
+enum EventMode {
+  OFFLINE
+  ONLINE
+  HYBRID
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum FieldType {
+  TEXT
+  TEXTAREA
+  EMAIL
+  PHONE
+  NUMBER
+  SELECT
+  RADIO
+  CHECKBOX
+  DATE
+}
+
+model Organization {
+  id          String    @id @default(cuid())
+  name        String
+  email       String    @unique
+  phone       String
+  description String?
+  website     String?
+  logoUrl     String?
+  status      OrgStatus @default(ACTIVE)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  users  User[]
+  events Event[]
+
+  @@index([status])
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  name           String
+  role           Role      @default(ORG_ADMIN)
+  isActive       Boolean   @default(true)
+  organizationId String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization?        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  resetTokens  PasswordResetToken[]
+  activity     ActivityLog[]
+
+  @@index([organizationId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EventCategory {
+  id     String  @id @default(cuid())
+  name   String  @unique
+  slug   String  @unique
+  events Event[]
+}
+
+model Event {
+  id               String      @id @default(cuid())
+  organizationId   String
+  categoryId       String?
+  title            String
+  slug             String      @unique
+  shortDescription String?
+  description      String?
+  bannerUrl        String?
+  logoUrl          String?
+  startAt          DateTime
+  endAt            DateTime
+  timezone         String      @default("Asia/Kolkata")
+  mode             EventMode   @default(OFFLINE)
+  venue            String?
+  address          String?
+  city             String?
+  state            String?
+  country          String?
+  meetingUrl       String?
+  pincode          String?
+  tags             String[]    @default([])
+  promoVideoUrl    String?
+  galleryUrls      String[]    @default([])
+  organizerName    String
+  contactEmail     String
+  contactPhone     String?
+  status           EventStatus @default(DRAFT)
+
+  // Registration window / capacity
+  registrationStartsAt DateTime?
+  registrationEndsAt   DateTime?
+  registrationClosed   Boolean   @default(false) // manual "close registrations"
+  maxRegistrations     Int? // overall cap; null = limited only by ticket quantities
+
+  // Landing page builder: template, theme and ordered sections (JSON, validated by Zod)
+  page Json @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category         EventCategory?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  ticketCategories TicketCategory[]
+  formFields       FormField[]
+  registrations    Registration[]
+
+  @@index([organizationId, status])
+  @@index([status, startAt])
+  @@index([categoryId])
+}
+
+model TicketCategory {
+  id          String   @id @default(cuid())
+  eventId     String
+  name        String
+  description String?
+  quantity    Int
+  price       Int      @default(0) // whole rupees (INR); 0 = free. Display only, no online payment
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@unique([eventId, name])
+  @@index([eventId])
+}
+
+model FormField {
+  id          String    @id @default(cuid())
+  eventId     String
+  key         String // stable key used in Registration.answers
+  label       String
+  type        FieldType
+  required    Boolean   @default(false)
+  placeholder String?
+  helpText    String?
+  defaultValue String?
+  options     Json? // string[] for SELECT / RADIO / CHECKBOX
+  validation  Json? // { minLength, maxLength, min, max }
+  locked      Boolean   @default(false) // name + email are always collected
+  sortOrder   Int       @default(0)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, key])
+  @@index([eventId])
+}
+
+model Registration {
+  id               String             @id @default(cuid())
+  code             String             @unique // human-friendly registration ID, e.g. REG-7K2M9Q4X
+  eventId          String
+  ticketCategoryId String
+  name             String
+  email            String
+  phone            String?
+  answers          Json // every submitted field: { [fieldKey]: value }
+  formSchemaSnapshot Json? // the form definition the visitor actually filled in (labels/types/options at that time)
+  status           RegistrationStatus @default(CONFIRMED)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  event          Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  ticketCategory TicketCategory @relation(fields: [ticketCategoryId], references: [id], onDelete: Restrict)
+
+  @@unique([eventId, email])
+  @@index([eventId, status])
+  @@index([ticketCategoryId])
+  @@index([createdAt])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String?
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId])
+}
