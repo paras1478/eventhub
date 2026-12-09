@@ -66,20 +66,20 @@ export default async function Browse({ searchParams }: { searchParams: Promise<{
             <div>
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-orange-300">Categories</h2>
               <div className="flex flex-wrap gap-2">
-                {[{ slug: "", name: "All categories" }, ...categories].map((c) => {
+                {categories.map((c) => {
                   const on = (category ?? "") === c.slug;
-                  return <Link key={c.slug || "all"} href={href({ q, category: c.slug, when })} aria-current={on ? "true" : undefined}
-                    className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-transparent bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow-lg shadow-pink-500/30" : "border-white/20 bg-white/5 text-white/80 hover:border-pink-300/60 hover:bg-white/10 hover:text-white"}`}>{c.name}</Link>;
+                  return <Link key={c.slug || "all"} href={href({ q, category: on ? "" : c.slug, when })} aria-current={on ? "true" : undefined} title={on ? "Click again to clear" : undefined}
+                    className={`shine-sweep rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-transparent bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow-lg shadow-pink-500/30" : "border-white/20 bg-white/5 text-white/80 hover:border-pink-300/60 hover:bg-white/10 hover:text-white"}`}>{c.name}</Link>;
                 })}
               </div>
             </div>
             <div>
               <h2 className="mb-2 text-xs font-semibold uppercase tracking-widest text-orange-300">When</h2>
-              <div className="flex flex-wrap gap-2">
+              <div role="group" aria-label="Filter by date" className="inline-flex max-w-full flex-wrap gap-1 rounded-full border border-white/15 bg-white/5 p-1 shadow-inner shadow-black/20 backdrop-blur">
                 {([["", "Any date"], ["today", "Today"], ["week", "Next 7 days"], ["month", "Next 30 days"]] as const).map(([v, label]) => {
                   const on = (when ?? "") === v;
                   return <Link key={v || "any"} href={href({ q, category, when: v })} aria-current={on ? "true" : undefined}
-                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${on ? "border-transparent bg-gradient-to-r from-[#ff6b6b] to-[#ff9f43] text-white shadow-lg shadow-orange-500/30" : "border-white/20 bg-white/5 text-white/80 hover:border-orange-300/60 hover:bg-white/10 hover:text-white"}`}><CalendarDays className="h-4 w-4" />{label}</Link>;
+                    className={`shine-sweep inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition ${on ? "bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-[#ff9f43] text-white shadow-lg shadow-pink-500/30" : "text-white/75 hover:bg-white/10 hover:text-white"}`}><CalendarDays className="h-4 w-4" />{label}</Link>;
                 })}
               </div>
             </div>

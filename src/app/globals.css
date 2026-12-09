@@ -309,3 +309,10 @@ th { font-weight: 500; letter-spacing: .02em; }
 /* Pointer cursor on everything clickable (Tailwind v4 resets buttons to the default arrow) */
 button:not(:disabled), [role="button"], [role="radio"], a[href], summary, select, label[for], input[type="submit"], input[type="checkbox"], input[type="radio"], input[type="file"] { cursor: pointer; }
 button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+/* Light sweep + brighten on hover for any button-like element (no fill change). Class "shine-sweep". */
+.shine-sweep { position: relative; overflow: hidden; isolation: isolate; transition: filter .2s, box-shadow .2s, transform .2s; }
+.shine-sweep::after { content: ""; position: absolute; top: 0; bottom: 0; left: -75%; width: 50%; z-index: 1; pointer-events: none; transform: skewX(-20deg); opacity: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); }
+.shine-sweep:hover:not(:disabled)::after { opacity: 1; animation: shine-sweep .8s ease; }
+.shine-sweep:hover:not(:disabled) { filter: brightness(1.12) saturate(1.1); box-shadow: 0 8px 22px -8px rgba(236,72,153,.55); }
+@media (prefers-reduced-motion: reduce) { .shine-sweep:hover::after { animation: none; opacity: 0; } }

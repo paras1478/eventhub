@@ -12,8 +12,8 @@ export const Button = React.forwardRef<HTMLButtonElement, BtnProps>(function But
     primary: "glow-btn bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white hover:from-[#b672fb] hover:to-[#f472b6]",
     secondary: "shine-hover border border-indigo-500/40 bg-slate-100 text-slate-900",
     outline: "shine-hover border border-slate-200 bg-transparent text-slate-700",
-    ghost: "text-slate-600 hover:bg-slate-100",
-    danger: "bg-red-600 text-white hover:bg-red-700",
+    ghost: "shine-sweep text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+    danger: "shine-sweep bg-red-600 text-white hover:bg-red-700",
   }[variant];
   const s = { sm: "h-8 px-3 text-sm", md: "h-10 px-4 text-sm", lg: "h-12 px-6 text-base" }[size];
   return (
