@@ -61,12 +61,6 @@ export default async function Browse({ searchParams }: { searchParams: Promise<{
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-orange-300"><Sparkles className="h-3.5 w-3.5" />{events.length} upcoming {events.length === 1 ? "event" : "events"}</span>
           <h1 className="font-display mt-4 text-4xl font-bold tracking-tight sm:text-5xl">Upcoming <span className="bg-gradient-to-r from-orange-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">events</span></h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-500">No account needed to attend. Open an event and register. Hosting an event? <Link className="font-semibold text-pink-300 underline-offset-2 hover:underline" href="/signup">Create an organization account</Link>.</p>
-          <form className="mt-6 flex flex-col gap-3 sm:flex-row" role="search">
-            <div className="relative flex-1"><Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" /><input name="q" defaultValue={q} placeholder="Search by event name…" className={`${field} w-full pl-9`} /></div>
-            {category && <input type="hidden" name="category" value={category} />}
-            {when && <input type="hidden" name="when" value={when} />}
-            <button className="glow-btn h-11 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-6 text-sm font-semibold text-white">Search</button>
-          </form>
 
           <div className="mt-6 space-y-4">
             <div>
@@ -90,6 +84,13 @@ export default async function Browse({ searchParams }: { searchParams: Promise<{
               </div>
             </div>
           </div>
+
+          <form className="mt-8 flex flex-col gap-3 sm:flex-row" role="search">
+            <div className="relative flex-1"><span className="sr-only">Search events</span><Search className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" /><input name="q" defaultValue={q} placeholder="Search by event name…" className={`${field} w-full pl-9`} /></div>
+            {category && <input type="hidden" name="category" value={category} />}
+            {when && <input type="hidden" name="when" value={when} />}
+            <button className="glow-btn h-11 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-6 text-sm font-semibold text-white">Search</button>
+          </form>
         </div>
       </section>
 
