@@ -2,6 +2,7 @@ import { route, parseBody, conflict, limit } from "@/lib/api";
 import { orgRegisterSchema } from "@/lib/validators";
 import { db } from "@/lib/db";
 import { createSession, hashPassword, logActivity } from "@/lib/auth";
+import { mirrorSignup } from "@/lib/mongo";
 
 export const POST = route(async (req) => {
   limit(req, "register", 10, 60 * 60_000);
@@ -19,6 +20,8 @@ export const POST = route(async (req) => {
       } },
     },
   });
+  // Best-effort copy to MongoDB (never blocks or fails the signup).
+  await mirrorSignup({ userId: user.id, organizationId: user.organizationId, name: d.contactPerson, email: d.email, organization: d.organizationName, passwordHash });
   await createSession(user.id);
   await logActivity(user.id, "org.registered", "Organization", user.organizationId ?? undefined);
   return { ok: true, redirect: "/dashboard" };
