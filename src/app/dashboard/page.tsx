@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Plus, CalendarDays, Rocket, Users } from "lucide-react";
 import { requireOrgPage } from "@/lib/auth";
 import { orgOverview } from "@/lib/analytics";
-import { PageHeader } from "@/components/dashboard/shell";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { TrendChart } from "@/components/dashboard/charts";
 import { Badge, EmptyState } from "@/components/ui";
@@ -20,7 +19,15 @@ export default async function Overview() {
   const newBtn = <Link href="/dashboard/events/new" className="glow-btn inline-flex h-10 items-center gap-2 rounded-lg bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-4 text-sm font-semibold text-white"><Plus className="h-4 w-4" />Create event</Link>;
   return (
     <>
-      <PageHeader title={`Welcome, ${user.name.split(" ")[0]}`} description="Here's what's happening across your events." action={newBtn} />
+      <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-orange-300">Welcome back</p>
+          <h1 className="font-display mt-2 text-4xl font-bold leading-tight tracking-tight text-slate-900 sm:text-5xl">
+            Hello, <span className="bg-gradient-to-r from-[#fb923c] via-[#f472b6] to-[#c084fc] bg-clip-text text-transparent">{user.name.split(" ")[0]}</span>
+          </h1>
+          <p className="mt-2 max-w-2xl text-[15px] text-slate-500">Here&apos;s what&apos;s happening across your events.</p>
+        </div>{newBtn}
+      </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Total events" value={o.totalEvents} icon={<CalendarDays className="h-5 w-5" />} />
         <StatCard label="Active events" value={o.activeEvents} hint="Published and not yet ended" icon={<Rocket className="h-5 w-5" />} />
