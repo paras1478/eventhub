@@ -6,6 +6,7 @@ export function registrationWhere(organizationId: string, p: URLSearchParams, fo
   const eventId = forcedEventId ?? p.get("eventId") ?? undefined;
   const status = p.get("status");
   const ticket = p.get("ticketCategoryId");
+  const ticketName = p.get("ticketName")?.trim();
   const from = p.get("from"), to = p.get("to");
   const created: Prisma.DateTimeFilter = {};
   if (from && !Number.isNaN(Date.parse(from))) created.gte = new Date(from);
@@ -15,6 +16,7 @@ export function registrationWhere(organizationId: string, p: URLSearchParams, fo
     ...(eventId && { eventId }),
     ...(status && (status === "CONFIRMED" || status === "CANCELLED") && { status }),
     ...(ticket && { ticketCategoryId: ticket }),
+    ...(ticketName && { ticketCategory: { name: { equals: ticketName, mode: "insensitive" } } }),
     ...(Object.keys(created).length && { createdAt: created }),
     ...(q && { OR: [
       { name: { contains: q, mode: "insensitive" } },

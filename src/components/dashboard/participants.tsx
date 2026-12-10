@@ -14,12 +14,11 @@ type EventOpt = { id: string; title: string; tickets: { id: string; name: string
 
 export function Participants({ fixedEventId, events }: { fixedEventId?: string; events: EventOpt[] }) {
   const qc = useQueryClient();
-  const [f, setF] = useState({ q: "", eventId: fixedEventId ?? "", status: "", ticketCategoryId: "", from: "", to: "" });
+  const [f, setF] = useState({ q: "", eventId: fixedEventId ?? "", status: "", ticketName: "" });
   const [page, setPage] = useState(1);
   const [detail, setDetail] = useState<string | null>(null);
   const [cancel, setCancel] = useState<Reg | null>(null);
   const set = (p: Partial<typeof f>) => { setF((x) => ({ ...x, ...p })); setPage(1); };
-  const tickets = events.find((e) => e.id === f.eventId)?.tickets ?? [];
   const qs = new URLSearchParams({ ...f, page: String(page), pageSize: "15" });
   for (const [k, v] of [...qs]) if (!v) qs.delete(k);
 
@@ -38,12 +37,11 @@ export function Participants({ fixedEventId, events }: { fixedEventId?: string; 
 
   return (
     <div className="space-y-4">
-      <Card className="p-4"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="relative sm:col-span-2"><Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" /><Input className="pl-9" placeholder="Search name, email, phone, ID…" value={f.q} onChange={(e) => set({ q: e.target.value })} /></div>
-        {!fixedEventId && <Select value={f.eventId} onChange={(e) => set({ eventId: e.target.value, ticketCategoryId: "" })}><option value="">All events</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</Select>}
-        <Select value={f.ticketCategoryId} disabled={!f.eventId} onChange={(e) => set({ ticketCategoryId: e.target.value })} title={f.eventId ? "" : "Choose an event first"}><option value="">All tickets</option>{tickets.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select>
+      <Card className="p-4"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="relative sm:col-span-2 xl:col-span-3"><Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" /><Input className="pl-9" placeholder="Search name, email, phone, ID…" value={f.q} onChange={(e) => set({ q: e.target.value })} /></div>
+        {!fixedEventId && <Select value={f.eventId} onChange={(e) => set({ eventId: e.target.value })}><option value="">All events</option>{events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}</Select>}
+        <Select value={f.ticketName} onChange={(e) => set({ ticketName: e.target.value })} aria-label="Ticket"><option value="">All tickets</option><option value="General Pass">General Pass</option><option value="Student Pass">Student Pass</option><option value="VIP Pass">VIP Pass</option></Select>
         <Select value={f.status} onChange={(e) => set({ status: e.target.value })}><option value="">All statuses</option><option value="CONFIRMED">Confirmed</option><option value="CANCELLED">Cancelled</option></Select>
-        <div className="flex min-w-0 gap-2 sm:col-span-2 [&>input]:min-w-0"><Input type="date" aria-label="From date" value={f.from} onChange={(e) => set({ from: e.target.value })} /><Input type="date" aria-label="To date" value={f.to} onChange={(e) => set({ to: e.target.value })} /></div>
       </div></Card>
       <div className="flex items-center justify-between text-sm text-slate-500">
         <span>{d ? `${d.total} participant${d.total === 1 ? "" : "s"}` : " "}</span>
