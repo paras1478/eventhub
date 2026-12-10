@@ -2,7 +2,7 @@
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button, Card, CardHeader, Field, Input } from "@/components/ui";
@@ -44,7 +44,6 @@ export function TicketsEditor({ eventId, initial, taken, maxRegistrations }: { e
           <p className="rounded-lg border border-orange-500/30 bg-orange-500/10 p-3 text-xs text-slate-600">Prices are shown to attendees, but EventHub does not collect payments online. Tell attendees how to pay (for example at the venue or through your own link) in your event description.</p>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={() => append({ name: "", description: "", quantity: 50, price: 0 })}><Plus className="h-4 w-4" />Add category</Button>
               {PRESETS.map((p) => (
                 <Button key={p.name} type="button" variant="outline" disabled={names.includes(p.name.toLowerCase())} onClick={() => append({ ...p })}>+ {p.name}</Button>))}
             </div>
