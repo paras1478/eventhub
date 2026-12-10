@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Bell, ChevronDown, LogOut, Plus, Settings, UserRound } from "lucide-react";
 import { api } from "@/lib/client-api";
 import { formatDateTime } from "@/lib/utils";
-import { ThemeToggle } from "@/components/theme-toggle";
 
 type Reg = { id: string; name: string; createdAt: string; event: { title: string }; ticketCategory: { name: string } };
 const SEEN_KEY = "eh-notif-seen";
@@ -87,7 +86,6 @@ export function TopBar({ title, user, notify, createHref, settingsHref, onLogout
       </div>
       <div className="flex items-center gap-3">
         {createHref && <Link href={createHref} className="glow-btn inline-flex h-10 items-center gap-1.5 rounded-full bg-indigo-600 px-4 text-sm font-semibold text-white hover:bg-indigo-500"><Plus className="h-4 w-4" />Create event</Link>}
-        <ThemeToggle />
         {notify && <Notifications />}
         <ProfileMenu user={user} settingsHref={settingsHref} onLogout={onLogout} />
       </div>
